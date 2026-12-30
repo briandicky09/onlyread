@@ -39,6 +39,7 @@ describe('dev sink', () => {
         expect.objectContaining({
           method: 'POST',
           headers: { 'content-type': 'application/json' },
+          body: JSON.stringify([{ kind: 'system', payload: { good } }]),
         }),
       );
     }
@@ -89,6 +90,7 @@ describe('dev sink', () => {
     expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
     const received: Array<{ kind: string; payload: { index: number; data: string }; instance: string }> = [];
     for (const [, init] of fetchMock.mock.calls) {
+      expect(init.body.length).toBeLessThanOrEqual(256 * 1024);
       const chunk = JSON.parse(init.body);
       expect(Array.isArray(chunk)).toBe(true);
       expect(chunk.length).toBeGreaterThan(0);
